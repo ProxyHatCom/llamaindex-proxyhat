@@ -13,7 +13,7 @@ Read the web in [LlamaIndex](https://www.llamaindex.ai) through [ProxyHat](https
 
 ## Why
 
-RAG pipelines that read the open web from datacenter IPs get blocked, rate-limited, and served bot-detection pages instead of content. This package routes LlamaIndex's web reads through ProxyHat's residential IPs (50M+ across 148+ countries) — a fresh IP per page by default, or one pinned IP for a whole multi-page load.
+RAG pipelines that read the open web from datacenter IPs get blocked, rate-limited, and served bot-detection pages instead of content. This package routes LlamaIndex's web reads through ProxyHat's residential IPs (50M+ across 195+ countries) — a fresh IP per page by default, or one pinned IP for a whole multi-page load.
 
 - **`ProxyHatWebReader`** — a `BaseReader` whose `load_data(urls)` fetches each URL and returns `Document` objects for indexing, retrieval, or summarization.
 
@@ -73,7 +73,7 @@ ProxyHatWebReader(
     api_key="ph_your_api_key",
     country="us",        # ISO code or "any" (default)
     region="california",
-    city="new_york",
+    city="los_angeles",
     filter="high",       # AI IP-quality tier
     sticky="30m",        # keep one IP across the whole load; omit for rotating
     protocol="http",     # or "socks5"
@@ -91,6 +91,14 @@ By default the reader is **rotating**: each page is fetched over a new connectio
 `ProxyHatWebReader` subclasses [`BaseReader`](https://developers.llamaindex.ai) (`llama_index.core.readers.base`) and returns [`Document`](https://developers.llamaindex.ai) objects (`llama_index.core`). It resolves your gateway credentials once (via the official [`proxyhat`](https://pypi.org/project/proxyhat/) SDK — an API key auto-picks an active sub-user, or you supply `username`/`password` directly), then builds a ProxyHat gateway connection URL with the SDK's targeting grammar and fetches each URL through it with [`httpx`](https://www.python-httpx.org/). Rotating loads reuse a stable username so the gateway rotates the IP per connection; sticky loads reuse one session id (a single `httpx` client) so every request exits from the same IP.
 
 Publishing to the [LlamaHub](https://llamahub.ai) / LlamaIndex integrations registry is a planned follow-up.
+
+## Parallel use
+
+The reader rotates by default (a fresh IP per request), which is what you want at volume. If you set `sticky=...`, remember a sticky `sid` pins one exit IP and saturates at roughly 4-5 parallel tunnels: give each parallel worker its own reader instance instead of sharing one.
+
+## Docs
+
+Full gateway reference (username grammar, ports, sticky vs rotating, city needs region): <https://docs.proxyhat.com/connecting>. Agent-oriented notes: [AGENTS.md](AGENTS.md).
 
 ## License
 

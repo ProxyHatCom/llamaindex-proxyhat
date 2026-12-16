@@ -9,7 +9,7 @@ from llama_index.core import Document
 from llama_index.core.readers.base import BaseReader
 from proxyhat import build_connection_url
 
-from llamaindex_proxyhat._resolve import resolve_credentials
+from llamaindex_proxyhat._resolve import require_region_for_city, resolve_credentials
 
 
 class ProxyHatWebReader(BaseReader):
@@ -73,6 +73,7 @@ class ProxyHatWebReader(BaseReader):
         return sticky is not None and sticky is not False
 
     def _build_proxy_url(self) -> str:
+        require_region_for_city(self.targeting.get("region"), self.targeting.get("city"))
         kwargs = {key: value for key, value in self.targeting.items() if value is not None}
         return build_connection_url(
             username=self._username,

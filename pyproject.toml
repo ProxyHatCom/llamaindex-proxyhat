@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llamaindex-proxyhat"
-version = "0.1.1"
+version = "0.1.2"
 description = "LlamaIndex web reader that loads URLs through ProxyHat residential proxies — rotation, geo-targeting, sticky sessions."
 readme = "README.md"
 license = "MIT"
@@ -23,7 +23,7 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = ["llama-index-core>=0.10", "proxyhat>=0.2.0", "httpx>=0.26"]
+dependencies = ["llama-index-core>=0.10,<0.15", "proxyhat>=0.2.0,<1.0", "httpx>=0.26,<1.0"]
 
 [project.urls]
 Homepage = "https://proxyhat.com"
