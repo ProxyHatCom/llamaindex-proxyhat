@@ -5,12 +5,15 @@ import pytest
 from llamaindex_proxyhat._resolve import resolve_credentials
 
 
-def _user(uuid, proxy_username, *, name=None, traffic_limit=0, used_traffic=0, suspended_at=None):
+def _user(
+    uuid, proxy_username, *, name=None, traffic_limit=0, is_traffic_limited=False, used_traffic=0, suspended_at=None
+):
     return SimpleNamespace(
         uuid=uuid,
         name=name,
         proxy_username=proxy_username,
         proxy_password="pw",
+        is_traffic_limited=is_traffic_limited,
         traffic_limit=traffic_limit,
         used_traffic=used_traffic,
         suspended_at=suspended_at,
@@ -49,7 +52,9 @@ class TestApiKeyResolution:
         _patch_sdk(
             monkeypatch,
             [
-                _user("s", "susp", traffic_limit=100, used_traffic=1, suspended_at="2026-01-01"),
+                _user(
+                    "s", "susp", is_traffic_limited=True, traffic_limit=100, used_traffic=1, suspended_at="2026-01-01"
+                ),
                 _user("g", "good", traffic_limit=0, used_traffic=9),
             ],
         )
@@ -59,8 +64,8 @@ class TestApiKeyResolution:
         _patch_sdk(
             monkeypatch,
             [
-                _user("x", "x", traffic_limit=100, used_traffic=100),
-                _user("y", "yy", traffic_limit=100, used_traffic=1),
+                _user("x", "x", is_traffic_limited=True, traffic_limit=100, used_traffic=100),
+                _user("y", "yy", is_traffic_limited=True, traffic_limit=100, used_traffic=1),
             ],
         )
         assert resolve_credentials(api_key="ph_key") == ("yy", "pw")
@@ -76,6 +81,6 @@ class TestApiKeyResolution:
         assert resolve_credentials(api_key="ph_key", sub_user="beta") == ("bbb", "pw")
 
     def test_raises_when_none_usable(self, monkeypatch):
-        _patch_sdk(monkeypatch, [_user("x", "x", traffic_limit=100, used_traffic=100)])
+        _patch_sdk(monkeypatch, [_user("x", "x", is_traffic_limited=True, traffic_limit=100, used_traffic=100)])
         with pytest.raises(ValueError):
             resolve_credentials(api_key="ph_key")
