@@ -13,7 +13,7 @@ Read the web in [LlamaIndex](https://www.llamaindex.ai) through [ProxyHat](https
 
 ## Why
 
-RAG pipelines that read the open web from datacenter IPs get blocked, rate-limited, and served bot-detection pages instead of content. This package routes LlamaIndex's web reads through ProxyHat's residential IPs (50M+ across 195+ countries) — a fresh IP per page by default, or one pinned IP for a whole multi-page load.
+RAG pipelines that read the open web from datacenter IPs get blocked, rate-limited, and served bot-detection pages instead of content. This package routes LlamaIndex's web reads through ProxyHat's residential IPs (50M+ across 150+ countries) — a fresh IP per page by default, or one pinned IP for a whole multi-page load.
 
 - **`ProxyHatWebReader`** — a `BaseReader` whose `load_data(urls)` fetches each URL and returns `Document` objects for indexing, retrieval, or summarization.
 
